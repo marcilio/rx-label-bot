@@ -12,6 +12,37 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+resource "google_data_loss_prevention_inspect_template" "phi_pii_inspection" {
+  parent       = "projects/${var.dev_project_id}/locations/${var.region}"
+  description  = "DLP template for detecting PII and PHI in drug label conversations"
+  display_name = "${var.project_name}-phi-pii-inspection"
+
+  inspect_config {
+    info_types {
+      name = "PERSON_NAME"
+    }
+    info_types {
+      name = "EMAIL_ADDRESS"
+    }
+    info_types {
+      name = "PHONE_NUMBER"
+    }
+    info_types {
+      name = "US_SOCIAL_SECURITY_NUMBER"
+    }
+    info_types {
+      name = "LOCATION"
+    }
+    info_types {
+      name = "MEDICAL_RECORD_NUMBER"
+    }
+
+    min_likelihood = "LIKELY"
+  }
+
+  depends_on = [google_project_service.services]
+}
+
 resource "google_model_armor_template" "fdatlas_security" {
   provider    = google-beta
   template_id = "${var.project_name}-security-template"
@@ -49,11 +80,29 @@ resource "google_model_armor_template" "fdatlas_security" {
     malicious_uri_filter_settings {
       filter_enforcement = "ENABLED"
     }
-  }
-}
 
+    # Sensitive Data Protection (SDP)
+    sdp_settings {
+      advanced_config {
+        inspect_template = google_data_loss_prevention_inspect_template.phi_pii_inspection.id
+      }
+    }
+  }
+
+  template_metadata {
+    log_sanitize_operations = true
+    log_template_operations = true
+  }
+
+  depends_on = [google_project_service.services]
+}
 
 output "model_armor_template_id" {
   value       = google_model_armor_template.fdatlas_security.name
   description = "The resource name of the Model Armor template"
+}
+
+output "dlp_inspect_template_id" {
+  value       = google_data_loss_prevention_inspect_template.phi_pii_inspection.id
+  description = "The resource name of the DLP Inspect template"
 }

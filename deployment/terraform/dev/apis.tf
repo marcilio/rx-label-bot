@@ -27,7 +27,8 @@ locals {
     "telemetry.googleapis.com",
     "sqladmin.googleapis.com",
     "secretmanager.googleapis.com",
-    "modelarmor.googleapis.com"
+    "modelarmor.googleapis.com",
+    "dlp.googleapis.com"
   ]
 }
 

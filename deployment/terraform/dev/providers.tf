@@ -39,6 +39,13 @@ terraform {
 }
 
 provider "google" {
+  project               = var.dev_project_id
+  billing_project       = var.dev_project_id
+  region                = var.region
+  user_project_override = true
+}
+
+provider "google" {
   alias                 = "dev_billing_override"
   billing_project       = var.dev_project_id
   region = var.region
@@ -46,6 +53,8 @@ provider "google" {
 }
 
 provider "google-beta" {
-  project = var.dev_project_id
-  region  = var.region
+  project               = var.dev_project_id
+  billing_project       = var.dev_project_id
+  region                = var.region
+  user_project_override = true
 }
