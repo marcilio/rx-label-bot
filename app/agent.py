@@ -14,60 +14,59 @@
 
 import os
 
-import google
-import vertexai
 from google.adk.agents import Agent
 from google.adk.apps import App
 from google.adk.models import Gemini
-from google.genai import types
+from app.app_utils.retry_options import get_retry_options
 
-from app.retrievers import create_search_tool
+from app.subagents import researcher_agent, reviewer_agent
+from app.prompt import PROMPT
+from app.app_utils.models import get_model, ModelType
+from google.adk.agents import LlmAgent
 
-LLM_LOCATION = "global"
-LOCATION = "us-central1"
-LLM = "gemini-3-flash-preview"
+from typing import Dict, Any, Optional
+from google.adk.agents import LoopAgent
+from google.adk.tools.agent_tool import AgentTool
+from google.adk.tools.base_tool import BaseTool
+from google.adk.agents.callback_context import CallbackContext
+from google.adk.tools.tool_context import ToolContext
+from google.adk.tools import FunctionTool
+from app.app_utils.logger import get_logger
 
-credentials, project_id = google.auth.default()
-os.environ["GOOGLE_CLOUD_PROJECT"] = project_id
-os.environ["GOOGLE_CLOUD_LOCATION"] = LLM_LOCATION
-os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "True"
+logger = get_logger(__name__)
 
-vertexai.init(project=project_id, location=LOCATION)
+class OrchestratorAgent(LlmAgent):
+        
+    def __init__(self, researcher_agent: LlmAgent, reviewer_agent: LlmAgent):
+        logger.debug("Initializing OrchestratorAgent")
+
+        def _prepare_initial_state_callback(callback_context: CallbackContext):
+            if callback_context.user_content and callback_context.user_content.parts:
+                initial_text = callback_context.user_content.parts[0].text or "Non-text input"
+                callback_context.state["user_query"] = initial_text
+                logger.debug(f"Prepared initial state with user query.")
+            callback_context.state["answer"] = "[empty]"
+
+        def _save_answer(answer: str, tool_context: ToolContext) -> str:
+            logger.debug("Executing _save_answer tool")
+            tool_context.state["answer"] = answer
+            return answer
+
+        research_tool = AgentTool(agent=researcher_agent)
+        reviewer_tool = AgentTool(agent=reviewer_agent)
+        super().__init__(
+            name="OrchestratorAgent",
+            model=get_model(ModelType.LITE),
+            instruction=PROMPT,
+            tools=[FunctionTool(func=_save_answer), research_tool, reviewer_tool],
+            before_agent_callback=_prepare_initial_state_callback,
+            output_key="answer",
+        )
 
 
-data_store_region = os.getenv("DATA_STORE_REGION", "global")
-data_store_id = os.getenv(
-    "DATA_STORE_ID", "fdatlas-gcp-collection_documents"
-)
-data_store_path = (
-    f"projects/{project_id}/locations/{data_store_region}"
-    f"/collections/default_collection/dataStores/{data_store_id}"
-)
-
-vertex_search_tool = create_search_tool(data_store_path)
-
-
-instruction = """You are an AI assistant for question-answering tasks.
-Answer to the best of your ability using the context provided.
-Leverage the Tools you are provided to answer questions.
-If you already know the answer to a question, you can respond directly without using the tools."""
-
-
-root_agent = Agent(
-    name="root_agent",
-    model=Gemini( 
-        model="gemini-3-flash-preview",
-        # Actual Delay = random(0, initial_delay * exp_base^attempt)
-        retry_options=types.HttpRetryOptions(
-            attempts=3,
-            initial_delay=1.0,
-            max_delay=60.0,
-            exp_base=2.0,
-            jitter=1.0,
-        ),
-    ),
-    instruction=instruction,
-    tools=[vertex_search_tool],
+root_agent = OrchestratorAgent(
+    researcher_agent=researcher_agent,
+    reviewer_agent=reviewer_agent,
 )
 
 app = App(

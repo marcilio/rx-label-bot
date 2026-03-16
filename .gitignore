@@ -1,3 +1,4 @@
+_TODO.txt
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -200,3 +201,6 @@ my_env.tfvars
 
 # A2A Inspector
 tools/a2a-inspector/
+
+# ADK
+**/.adk/
