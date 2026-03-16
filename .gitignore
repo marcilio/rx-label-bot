@@ -148,6 +148,9 @@ dmypy.json
 # User-specific files
 .terraform*
 .Terraform*
+*.tfstate
+*.tfstate.backup
+*.tfstate.lock.info
 
 
 tmp*
