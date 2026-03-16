@@ -152,6 +152,11 @@ resource "google_cloud_run_v2_service" "app" {
         name  = "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"
         value = "NO_CONTENT"
       }
+      
+      env {
+        name  = "MODEL_ARMOR_TEMPLATE_ID"
+        value = google_model_armor_template.fdatlas_security.name
+      }
     }
 
     service_account = google_service_account.app_sa.email

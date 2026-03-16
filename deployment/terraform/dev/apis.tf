@@ -26,7 +26,8 @@ locals {
     "cloudtrace.googleapis.com",
     "telemetry.googleapis.com",
     "sqladmin.googleapis.com",
-    "secretmanager.googleapis.com"
+    "secretmanager.googleapis.com",
+    "modelarmor.googleapis.com"
   ]
 }
 

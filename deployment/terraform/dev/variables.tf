@@ -54,5 +54,6 @@ variable "app_sa_roles" {
     "roles/serviceusage.serviceUsageConsumer",
     "roles/cloudsql.client",
     "roles/secretmanager.secretAccessor",
+    "roles/modelarmor.user",
   ]
 }

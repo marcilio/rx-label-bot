@@ -23,6 +23,7 @@ from app.subagents import researcher_agent, reviewer_agent
 from app.prompt import PROMPT
 from app.app_utils.models import get_model, ModelType
 from google.adk.agents import LlmAgent
+from app.app_utils.security_plugin import ModelArmorPlugin
 
 from typing import Dict, Any, Optional
 from google.adk.agents import LoopAgent
@@ -69,7 +70,12 @@ root_agent = OrchestratorAgent(
     reviewer_agent=reviewer_agent,
 )
 
+# Load Model Armor Template ID from environment
+# Format: projects/{project}/locations/{location}/templates/{template}
+MODEL_ARMOR_TEMPLATE_ID = os.getenv("MODEL_ARMOR_TEMPLATE_ID")
+
 app = App(
     root_agent=root_agent,
     name="app",
+    plugins=[ModelArmorPlugin(MODEL_ARMOR_TEMPLATE_ID)] if MODEL_ARMOR_TEMPLATE_ID else [],
 )
