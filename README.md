@@ -69,6 +69,18 @@ Edit your agent logic in `app/agent.py` and test with `make playground` - it aut
 Use notebooks in `notebooks/` for prototyping and Vertex AI Evaluation.
 See the [development guide](https://googlecloudplatform.github.io/agent-starter-pack/guide/development-guide) for the full workflow.
 
+## AI Security and Guardrails
+
+This project implements a multi-layered security architecture to ensure safe and responsible AI interactions:
+
+- **Vertex AI Model Armor**: A centralized security layer that intercepts all agent calls to apply high-performance filters for:
+    - **Responsible AI (RAI)**: Blocking sexually explicit, hate speech, harassment, and dangerous content.
+    - **Adversarial Defense**: Real-time detection of prompt injection and jailbreak attempts.
+    - **Malicious URIs**: Filtering links to known malicious or suspicious domains.
+- **Sensitive Data Protection (SDP)**: Integration with **Cloud DLP** to automatically detect and redact Personally Identifiable Information (PII) and Protected Health Information (PHI) such as Names, SSNs, and Medical Records.
+- **Prompt Hardening**: All agents (Orchestrator, Researcher, Reviewer) use instruction-level "scope locks" and anti-injection clauses to prevent deviation from the FDA Drug Label domain.
+- **Security-as-Code**: All guardrails are managed via Terraform and deployed automatically with the infrastructure.
+
 ## Deployment
 
 ```bash
