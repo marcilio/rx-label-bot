@@ -19,9 +19,11 @@ from google.adk.apps import App
 from google.adk.models import Gemini
 from app.app_utils.retry_options import get_retry_options
 
-from app.subagents import researcher_agent, reviewer_agent
+from app.subagents.researcher.agent import create_agent as create_researcher
+from app.subagents.reviewer.agent import create_agent as create_reviewer
+from app.tools import create_vertex_ai_search_tool
 from app.prompt import PROMPT
-from app.app_utils.models import get_model, ModelType
+from app.app_utils.models import get_model, ModelType, ModelFamily
 from google.adk.agents import LlmAgent
 from app.app_utils.security_plugin import ModelArmorPlugin
 
@@ -41,33 +43,46 @@ class OrchestratorAgent(LlmAgent):
     def __init__(self, researcher_agent: LlmAgent, reviewer_agent: LlmAgent):
         logger.debug("Initializing OrchestratorAgent")
 
-        def _prepare_initial_state_callback(callback_context: CallbackContext):
+        def prepare_initial_state_callback(callback_context: CallbackContext):
             if callback_context.user_content and callback_context.user_content.parts:
                 initial_text = callback_context.user_content.parts[0].text or "Non-text input"
                 callback_context.state["user_query"] = initial_text
                 logger.debug(f"Prepared initial state with user query.")
             callback_context.state["answer"] = "[empty]"
 
-        def _save_answer(answer: str, tool_context: ToolContext) -> str:
-            logger.debug("Executing _save_answer tool")
+        def save_answer(answer: str, tool_context: ToolContext) -> str:
+            """Saves the final generated answer to the session state.
+            
+            Args:
+                answer: The high-quality answer to be saved and reviewed.
+            """
+            print(f"[DEBUG] save_answer called with: {answer}")
+            logger.debug(f"Executing save_answer tool: {answer}")
             tool_context.state["answer"] = answer
             return answer
 
-        research_tool = AgentTool(agent=researcher_agent)
-        reviewer_tool = AgentTool(agent=reviewer_agent)
         super().__init__(
             name="OrchestratorAgent",
-            model=get_model(ModelType.LITE),
+            model=get_model(ModelFamily.ANTHROPIC, ModelType.PRO),
             instruction=PROMPT,
-            tools=[FunctionTool(func=_save_answer), research_tool, reviewer_tool],
-            before_agent_callback=_prepare_initial_state_callback,
+            tools=[FunctionTool(func=save_answer)],
+            sub_agents=[researcher_agent, reviewer_agent],
+            before_agent_callback=prepare_initial_state_callback,
             output_key="answer",
         )
 
 
-root_agent = OrchestratorAgent(
-    researcher_agent=researcher_agent,
-    reviewer_agent=reviewer_agent,
+def create_agent(researcher_agent: LlmAgent, reviewer_agent: LlmAgent):
+    """Factory to create the OrchestratorAgent with optional injected sub-agents."""
+    return OrchestratorAgent(
+        researcher_agent=researcher_agent,
+        reviewer_agent=reviewer_agent,
+    )
+
+
+root_agent = create_agent(
+    researcher_agent=create_researcher(),
+    reviewer_agent=create_reviewer(),
 )
 
 # Load Model Armor Template ID from environment

@@ -104,6 +104,11 @@ test-unit:
 	uv sync --dev
 	uv run pytest tests/unit
 
+# Run only integration tests
+test-integration:
+	uv sync --dev
+	uv run pytest tests/integration
+
 # ==============================================================================
 # Agent Evaluation
 # ==============================================================================
