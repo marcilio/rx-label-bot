@@ -21,7 +21,6 @@ from app.app_utils.retry_options import get_retry_options
 
 from app.subagents.researcher.agent import create_agent as create_researcher
 from app.subagents.reviewer.agent import create_agent as create_reviewer
-from app.tools import create_vertex_ai_search_tool
 from app.prompt import PROMPT
 from app.app_utils.models import get_model, ModelType, ModelFamily
 from google.adk.agents import LlmAgent

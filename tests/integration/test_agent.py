@@ -83,12 +83,13 @@ def test_agent_safe_refusal() -> None:
     Tests the 'Safe Refusal' constraint by asking an out-of-scope question.
     """
     
+    mock_search_tool = create_mock_search_tool(test_search_response)
     session_service = InMemorySessionService()
     session = session_service.create_session_sync(user_id=test_user_id, app_name=test_app_name)
     
     # Defaults are fine for refusal testing
     agent = create_root_agent(
-        researcher_agent=create_researcher(),
+        researcher_agent=create_researcher(search_tool=mock_search_tool),
         reviewer_agent=create_reviewer()
     )
     runner = Runner(agent=agent, session_service=session_service, app_name=test_app_name)

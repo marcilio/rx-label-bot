@@ -2,7 +2,7 @@ import logging
 import os
 import google
 import vertexai
-from google.adk.tools import ToolContext, VertexAiSearchTool, google_search, FunctionTool
+from google.adk.tools import ToolContext, FunctionTool
 from google.adk.tools.discovery_engine_search_tool import DiscoveryEngineSearchTool
 from google.adk.tools.google_search_agent_tool import GoogleSearchAgentTool, create_google_search_agent
 
@@ -18,20 +18,6 @@ os.environ["GOOGLE_CLOUD_LOCATION"] = LLM_LOCATION
 os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "True"
 
 vertexai.init(project=project_id, location=LOCATION)
-
-def create_vertex_ai_search_tool():
-
-  data_store_region = os.getenv("DATA_STORE_REGION", "global")
-
-  data_store_id = os.getenv(
-      "DATA_STORE_ID", "fdatlas-gcp-collection_documents"
-  )
-  data_store_path = (
-      f"projects/{project_id}/locations/{data_store_region}"
-      f"/collections/default_collection/dataStores/{data_store_id}"
-  )
-
-  return VertexAiSearchTool(data_store_id=data_store_path)
 
 def set_state_variable(tool_context: ToolContext, var_name: str, var_value: str) -> str:
     """

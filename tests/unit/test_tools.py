@@ -13,21 +13,16 @@
 # limitations under the License.
 
 import os
-from unittest.mock import MagicMock, patch
-from google.adk.tools import VertexAiSearchTool, ToolContext
-from app.tools import create_vertex_ai_search_tool, set_state_variable
+import pytest
+from unittest.mock import MagicMock, patch, AsyncMock
+from google.adk.tools import ToolContext
+import app.tools
+from app.tools import set_state_variable, search_drug_labels_with_fallback
 
-def test_create_vertex_ai_search_tool():
-    """Tests that create_vertex_ai_search_tool returns a correctly configured tool."""
-    with patch.dict(os.environ, {"DATA_STORE_ID": "test-ds", "DATA_STORE_REGION": "us-central1"}):
-        # We need to mock project_id which is initialized at module load time in app/tools
-        # But for this unit test, we just want to see if the env vars are used and a tool is returned
-        tool = create_vertex_ai_search_tool()
-        
-        assert isinstance(tool, VertexAiSearchTool)
-        # Check if the data_store_id contains our test-ds
-        assert "test-ds" in tool.data_store_id
-        assert "us-central1" in tool.data_store_id
+def setup_function():
+    """Reset the module-level cache before each test."""
+    app.tools._PRIMARY_SEARCH_TOOL = None
+    app.tools._FALLBACK_SEARCH_TOOL = None
 
 def test_set_state_variable():
     """Tests that set_state_variable correctly updates the tool_context state."""
@@ -44,3 +39,125 @@ def test_set_state_variable():
     # Check return message
     assert var_name in result
     assert var_value in result
+
+@pytest.mark.asyncio
+@patch("app.tools.DiscoveryEngineSearchTool")
+@patch("app.tools.GoogleSearchAgentTool")
+@patch("app.tools.create_google_search_agent")
+async def test_search_drug_labels_primary_success(
+    mock_create_agent,
+    mock_google_tool_class,
+    mock_vertex_tool_class
+):
+    """Tests that the function returns results from Vertex AI if available and doesn't call fallback."""
+    mock_context = MagicMock(spec=ToolContext)
+    query = "test query"
+    test_result = {"status": "success", "results": [{"url": "http://test.com", "content": "test content"}]}
+    
+    # Setup Vertex Tool Mock
+    mock_vertex_instance = MagicMock()
+    mock_vertex_instance.run_async = AsyncMock(return_value=test_result)
+    mock_vertex_tool_class.return_value = mock_vertex_instance
+
+    # SETUP Google Tool Mock (should NOT be called)
+    mock_google_instance = MagicMock()
+    mock_google_instance.run_async = AsyncMock()
+    mock_google_tool_class.return_value = mock_google_instance
+
+    result = await search_drug_labels_with_fallback(query, mock_context)
+
+    # Verify
+    assert "test content" in result
+    assert "http://test.com" in result
+    mock_vertex_instance.run_async.assert_called_once()
+    mock_google_instance.run_async.assert_not_called()
+
+@pytest.mark.asyncio
+@patch("app.tools.DiscoveryEngineSearchTool")
+@patch("app.tools.GoogleSearchAgentTool")
+@patch("app.tools.create_google_search_agent")
+async def test_search_drug_labels_fallback_on_empty(
+    mock_create_agent,
+    mock_google_tool_class,
+    mock_vertex_tool_class
+):
+    """Tests that the function triggers fallback if Vertex AI returns empty results."""
+    mock_context = MagicMock(spec=ToolContext)
+    query = "test query"
+    
+    # Vertex returns empty
+    mock_vertex_instance = MagicMock()
+    mock_vertex_instance.run_async = AsyncMock(return_value={"status": "success", "results": []})
+    mock_vertex_tool_class.return_value = mock_vertex_instance
+
+    # Google fallback returns success
+    mock_google_instance = MagicMock()
+    mock_google_instance.run_async = AsyncMock(return_value="Google Result")
+    mock_google_tool_class.return_value = mock_google_instance
+
+    result = await search_drug_labels_with_fallback(query, mock_context)
+
+    # Verify
+    assert result == "Google Result"
+    mock_vertex_instance.run_async.assert_called_once()
+    mock_google_instance.run_async.assert_called_once()
+
+@pytest.mark.asyncio
+@patch("app.tools.DiscoveryEngineSearchTool")
+@patch("app.tools.GoogleSearchAgentTool")
+@patch("app.tools.create_google_search_agent")
+async def test_search_drug_labels_fallback_on_exception(
+    mock_create_agent,
+    mock_google_tool_class,
+    mock_vertex_tool_class
+):
+    """Tests that the function triggers fallback if Vertex AI raises an exception."""
+    mock_context = MagicMock(spec=ToolContext)
+    query = "test query"
+    
+    # Vertex raises error
+    mock_vertex_instance = MagicMock()
+    mock_vertex_instance.run_async = AsyncMock(side_effect=Exception("API Error"))
+    mock_vertex_tool_class.return_value = mock_vertex_instance
+
+    # Google fallback returns success
+    mock_google_instance = MagicMock()
+    mock_google_instance.run_async = AsyncMock(return_value="Google Result After Fail")
+    mock_google_tool_class.return_value = mock_google_instance
+
+    result = await search_drug_labels_with_fallback(query, mock_context)
+
+    # Verify
+    assert result == "Google Result After Fail"
+    mock_vertex_instance.run_async.assert_called_once()
+    mock_google_instance.run_async.assert_called_once()
+
+@pytest.mark.asyncio
+@patch("app.tools.DiscoveryEngineSearchTool")
+@patch("app.tools.GoogleSearchAgentTool")
+@patch("app.tools.create_google_search_agent")
+async def test_search_drug_labels_both_fail(
+    mock_create_agent,
+    mock_google_tool_class,
+    mock_vertex_tool_class
+):
+    """Tests that the function returns error message if both primary and fallback fail."""
+    mock_context = MagicMock(spec=ToolContext)
+    query = "test query"
+    
+    # Vertex fails
+    mock_vertex_instance = MagicMock()
+    mock_vertex_instance.run_async = AsyncMock(side_effect=Exception("Primary Fail"))
+    mock_vertex_tool_class.return_value = mock_vertex_instance
+
+    # Google also fails
+    mock_google_instance = MagicMock()
+    mock_google_instance.run_async = AsyncMock(side_effect=Exception("Fallback Fail"))
+    mock_google_tool_class.return_value = mock_google_instance
+
+    result = await search_drug_labels_with_fallback(query, mock_context)
+
+    # Verify
+    assert "All search engines are currently unavailable" in result
+    mock_vertex_instance.run_async.assert_called_once()
+    mock_google_instance.run_async.assert_called_once()
