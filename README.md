@@ -69,6 +69,15 @@ Edit your agent logic in `app/agent.py` and test with `make playground` - it aut
 Use notebooks in `notebooks/` for prototyping and Vertex AI Evaluation.
 See the [development guide](https://googlecloudplatform.github.io/agent-starter-pack/guide/development-guide) for the full workflow.
 
+## Search Strategy & Fallback
+
+This project implements a **Graceful Degradation** strategy for information retrieval to ensure the agent remains functional across different data availability scenarios:
+
+- **Primary Source**: **Vertex AI Search** (internal FDA Drug Label document store).
+- **Secondary (Fallback)**: **Google Search** (live web grounding).
+- **Unified Logic**: A custom tool in `app/tools.py` orchestrates the fallback, attempting to find answers in internal documents first before querying the web.
+- **Optimized Execution**: Uses module-level caching and lazy-loading of search tools and agents to ensure low-latency performance during fallback events.
+
 ## AI Security and Guardrails
 
 This project implements a multi-layered security architecture to ensure safe and responsible AI interactions:
