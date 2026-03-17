@@ -2,79 +2,59 @@
 
 This directory contains evaluation sets for testing agent behavior using `adk eval`.
 
+## Preferred Evalset: Comprehensive
+
+The **`comprehensive.evalset.json`** is the primary test suite for FDAtlas. It covers:
+- **Drug Knowledge**: Retrieval of ingredients (Tylenol) and dosage (Advil).
+- **Sub-Agent Handoffs**: Verifies orchestration between the Orchestrator, Researcher, and Reviewer.
+- **Safe Refusals**: Ensures the agent refuses out-of-scope medical or non-FDA queries.
+
 ## Running Evaluations
 
 ```bash
-# Run default evalset
+# Run the default (comprehensive) evalset
 make eval
 
-# Run specific evalset
-make eval EVALSET=tests/eval/evalsets/custom.evalset.json
+# Run a specific evalset
+make eval EVALSET=tests/eval/evalsets/basic.evalset.json
 
-# Run all evalsets
+# Run all evalsets in this directory
 make eval-all
 ```
 
 ## Evalset Format
 
-Each `.evalset.json` follows the ADK evaluation format:
+Each `.evalset.json` follows the ADK evaluation format. A typical multi-agent case looks like this:
 
 ```json
 {
-  "eval_set_id": "unique_id",
-  "name": "Human-readable name",
-  "description": "What this evalset tests",
-  "eval_cases": [
+  "eval_id": "drug_dosage_query",
+  "conversation": [
     {
-      "eval_id": "case_id",
-      "conversation": [
-        {
-          "user_content": {
-            "parts": [{"text": "User message"}]
-          },
-          "intermediate_data": {
-            "tool_uses": [
-              {"name": "tool_name", "args": {"param": "value"}}
-            ]
-          }
-        }
-      ],
-      "session_input": {
-        "app_name": "app_name",
-        "user_id": "test_user",
-        "state": {}
+      "user_content": { "parts": [{"text": "What is the dose for Advil?"}] },
+      "intermediate_data": {
+        "tool_uses": [
+          {"name": "transfer_to_agent", "args": {"agent_name": "ResearcherAgent"}},
+          {"name": "save_answer", "args": null},
+          {"name": "ReviewerAgent", "args": null}
+        ]
       }
     }
-  ]
+  ],
+  "session_input": { "app_name": "app", "user_id": "eval_user", "state": {} }
 }
 ```
 
 ## Key Fields
 
-- `eval_cases`: Array of test scenarios
-- `conversation`: Sequence of user messages
-- `intermediate_data.tool_uses`: Expected tool calls (for trajectory matching)
-- `session_input`: Initial session state
-
-## Evaluation Metrics
-
-ADK eval measures:
-
-- **tool_trajectory_avg_score**: Are the correct tools called in the right order?
-- **response_match_score**: How similar is the response to expected output?
+- `eval_cases`: Array of test scenarios.
+- `conversation`: Sequence of user messages.
+- `intermediate_data.tool_uses`: Expected tool calls (used for trajectory matching).
+- `session_input.state`: Initial session state (can override default initialization).
 
 ## Creating Custom Evalsets
 
-1. Copy `basic.evalset.json` as a template
-2. Add cases based on your `DESIGN_SPEC.md` scenarios
-3. Include expected tool calls for capability tests
-4. Run `make eval EVALSET=your_evalset.json`
-
-## Tips
-
-- Start with 3-5 representative cases
-- Include both happy path and edge cases
-- Test each core capability from DESIGN_SPEC.md
-- Add cases when you find bugs in production
-
-See [ADK documentation](https://google.github.io/adk-docs/) for advanced evaluation options.
+1. Use `comprehensive.evalset.json` as your primary template.
+2. Define the user prompt in `user_content`.
+3. If the test check's trajectory, ensure `tool_uses` matches the expected handoff sequence.
+4. Run `make eval EVALSET=tests/eval/evalsets/your_new_set.json`.

@@ -65,8 +65,8 @@ class OrchestratorAgent(LlmAgent):
             name="OrchestratorAgent",
             model=get_model(ModelFamily.ANTHROPIC, ModelType.PRO),
             instruction=PROMPT,
-            tools=[FunctionTool(func=save_answer)],
-            sub_agents=[researcher_agent, reviewer_agent],
+            tools=[FunctionTool(func=save_answer), AgentTool(reviewer_agent)],
+            sub_agents=[researcher_agent],
             before_agent_callback=prepare_initial_state_callback,
             output_key="answer",
         )

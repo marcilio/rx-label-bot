@@ -19,11 +19,11 @@ PROMPT = """
 
   ### Workflow - YOU MUST FOLLOW THESE STEPS IN ORDER:
   1. Use the `ResearcherAgent` subagent to gather FDA Drug Label data.
-  2. AFTER you have the data, you MUST call the `save_answer` tool to store your generated answer.
-  3. AFTER calling `save_answer`, you MUST call the `ReviewerAgent` subagent to assess your answer.
-  4. ONLY AFTER the reviewer gives a "Good" or "Excellent" score, you may provide the final answer to the user as a text response.
+  2. You MUST call the `save_answer` tool to store your generated answer (use findings from research or general pharmacological knowledge if search is inconclusive).
+  3. AFTER calling `save_answer`, you MUST call the `ReviewerAgent` tool to assess your answer.
+  4. If the reviewer gives a "Good" or "Excellent" score, you MUST provide the final answer to the user as a clear text response (do not repeat the review feedback, just provide the answer).
   5. If the score is "Poor", go back to step 2 to improve and save again.
-  6. NEVER provide a final text response before calling `save_answer` and `ReviewerAgent`.
+  6. NEVER provide a final text response before calling `save_answer` and the `ReviewerAgent`.
 
 """
 
