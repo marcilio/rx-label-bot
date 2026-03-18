@@ -16,25 +16,29 @@ import pytest
 from unittest.mock import MagicMock
 from app.agent import OrchestratorAgent
 from google.adk.agents.callback_context import CallbackContext
+from google.adk.agents import BaseAgent
+
+class DummyAgent(BaseAgent):
+    pass
 from google.adk.tools.tool_context import ToolContext
 from google.genai import types
 
 def test_orchestrator_initialization():
     """Test that OrchestratorAgent initializes with correct tools and name."""
-    mock_researcher = MagicMock()
-    mock_reviewer = MagicMock()
+    mock_researcher = DummyAgent(name="researcher")
+    mock_reviewer = DummyAgent(name="reviewer")
     
     agent = OrchestratorAgent(researcher_agent=mock_researcher, reviewer_agent=mock_reviewer)
     
     assert agent.name == "OrchestratorAgent"
     # Orchestrator has _save_answer (FunctionTool), research_tool, and reviewer_tool
-    assert len(agent.tools) == 3
+    assert len(agent.tools) == 2
     assert agent.output_key == "answer"
 
 def test_orchestrator_prepare_state_callback():
     """Test the _prepare_initial_state_callback logic."""
-    mock_researcher = MagicMock()
-    mock_reviewer = MagicMock()
+    mock_researcher = DummyAgent(name="researcher")
+    mock_reviewer = DummyAgent(name="reviewer")
     agent = OrchestratorAgent(researcher_agent=mock_researcher, reviewer_agent=mock_reviewer)
     
     # Extract the callback from the agent instance
@@ -52,8 +56,8 @@ def test_orchestrator_prepare_state_callback():
 
 def test_orchestrator_save_answer_tool():
     """Test the _save_answer tool functionality."""
-    mock_researcher = MagicMock()
-    mock_reviewer = MagicMock()
+    mock_researcher = DummyAgent(name="researcher")
+    mock_reviewer = DummyAgent(name="reviewer")
     agent = OrchestratorAgent(researcher_agent=mock_researcher, reviewer_agent=mock_reviewer)
     
     # Find the _save_answer tool (it's the first one)

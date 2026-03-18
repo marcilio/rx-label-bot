@@ -90,6 +90,30 @@ make frontend-install
 make frontend-dev
 ```
 
+## 🚦 API Design & Versioning
+
+This project implements a staged API versioning strategy powered by FastAPI to manage application evolution:
+
+- **Stable API (`/api/v1`)**:
+  - The core application endpoints (orchestrator, chat streaming, sessions).
+  - Mounted directly using the ADK framework's application instance.
+  - Guaranteed backward compatibility for production workloads.
+
+- **Beta API (`/api/v1beta`)**:
+  - Endpoints or features that are ready for broader testing but may still evolve.
+  - Example: `/api/v1beta/feedback` for logging system quality metrics.
+
+- **Alpha API (`/api/v1alpha`)**:
+  - Experimental or heavily under-construction endpoints.
+  - Example: `/api/v1alpha/report` for early-stage report prototyping.
+
+### Implementation Details
+In `app/fast_api_app.py`:
+* The stable API is mounted: `app.mount("/api/v1", adk_app)`
+* Experimental stages use router inclusion with prefixes: `app.include_router(beta_router, prefix="/api/v1beta")`
+
+---
+
 ## 🛠️ Project Management
 
 | Command | What It Does |

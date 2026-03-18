@@ -31,7 +31,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 STABLE_API = "api/v1/"
-BETA_API = "api/v1/beta/"
+BETA_API = "api/v1beta/"
 BASE_URL = "http://127.0.0.1:8000/"
 STREAM_URL = BASE_URL + STABLE_API + "run_sse"
 FEEDBACK_URL = BASE_URL + BETA_API + "feedback"
