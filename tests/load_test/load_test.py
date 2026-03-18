@@ -20,7 +20,8 @@ import uuid
 
 from locust import HttpUser, between, task
 
-ENDPOINT = "/run_sse"
+STABLE_API = "/api/v1"
+CHAT_SSE_ENDPOINT = STABLE_API + "/run_sse"
 
 # Configure logging
 logging.basicConfig(
@@ -45,7 +46,7 @@ class ChatStreamUser(HttpUser):
         session_data = {"state": {"preferred_language": "English", "visit_count": 1}}
 
         session_response = self.client.post(
-            f"/apps/app/users/{user_id}/sessions",
+            f"{STABLE_API}/apps/app/users/{user_id}/sessions",
             headers=headers,
             json=session_data,
         )
@@ -67,8 +68,8 @@ class ChatStreamUser(HttpUser):
         start_time = time.time()
 
         with self.client.post(
-            ENDPOINT,
-            name=f"{ENDPOINT} message",
+            CHAT_SSE_ENDPOINT,
+            name=f"{CHAT_SSE_ENDPOINT} message",
             headers=headers,
             json=data,
             catch_response=True,
@@ -86,7 +87,7 @@ class ChatStreamUser(HttpUser):
                         if "429 Too Many Requests" in line_str:
                             self.environment.events.request.fire(
                                 request_type="POST",
-                                name=f"{ENDPOINT} rate_limited 429s",
+                                name=f"{CHAT_SSE_ENDPOINT} rate_limited 429s",
                                 response_time=0,
                                 response_length=len(line),
                                 response=response,
@@ -120,7 +121,7 @@ class ChatStreamUser(HttpUser):
                 if not has_error:
                     self.environment.events.request.fire(
                         request_type="POST",
-                        name=f"{ENDPOINT} end",
+                        name=f"{CHAT_SSE_ENDPOINT} end",
                         response_time=total_time * 1000,  # Convert to milliseconds
                         response_length=len(events),
                         response=response,

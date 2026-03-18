@@ -60,7 +60,7 @@ if instance_connection_name and db_pass:
 
 artifact_service_uri = f"gs://{logs_bucket_name}" if logs_bucket_name else None
 
-app: FastAPI = get_fast_api_app(
+adk_app: FastAPI = get_fast_api_app(
     agents_dir=AGENT_DIR,
     web=True,
     artifact_service_uri=artifact_service_uri,
@@ -68,22 +68,28 @@ app: FastAPI = get_fast_api_app(
     session_service_uri=session_service_uri,
     otel_to_cloud=True,
 )
-app.title = "fdatlas-gcp"
-app.description = "API for interacting with the Agent fdatlas-gcp"
 
+app = FastAPI(title="fdatlas-gcp", description="API Gateway with versioned stages")
 
-@app.post("/feedback")
-def collect_feedback(feedback: Feedback) -> dict[str, str]:
-    """Collect and log feedback.
+from fastapi.middleware.cors import CORSMiddleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allow_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
-    Args:
-        feedback: The feedback data to log
+# 1. Mount core/stable endpoints under /api/v1
+app.mount("/api/v1", adk_app)
 
-    Returns:
-        Success message
-    """
-    logger.log_struct(feedback.model_dump(), severity="INFO")
-    return {"status": "success"}
+# 2. Include Beta routes (/api/v1beta)
+from app.api.v1.v1beta.routes import router as beta_router
+app.include_router(beta_router, prefix="/api/v1beta", tags=["Beta"])
+
+# 3. Include Alpha routes (/api/v1alpha)
+from app.api.v1.v1alpha.routes import router as alpha_router
+app.include_router(alpha_router, prefix="/api/v1alpha", tags=["Alpha"])
 
 
 # Main execution

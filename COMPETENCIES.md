@@ -30,7 +30,6 @@ Include the full link: https://gitlab.com/google-cloud-ce/googlers/marciliofm/fd
   * [Operational Documentation](https://gitlab.com/google-cloud-ce/googlers/marciliofm/fdatlas-gcp/-/blob/main/SCOPE_AND_DOCUMENTATION.md#operational-documentation)
 
 
-
 ## Reliability & Resilience
 
 ### Availability Design
@@ -77,7 +76,7 @@ FDAtlas: Multi-agent architecture (Orchestrator, Researcher, Reviewer) decouples
 base classes provide a common backbone; Domain-specific tools are implemented as standalone, injectable functions.
 
 ### Configuration Management
-FDAtlas: env.tfvars centralizes infrastructure parameters for rapid environment cloning; Sensitive credentials managed through Secret Manager versions; pyproject.toml ensures deterministic dependency pinning; Makefile provides a unified command set for local development and cloud deployment (make playground vs. make deploy).
+FDAtlas: env.tfvars centralizes infrastructure parameters for rapid environment cloning; Sensitive credentials managed through Secret Manager versions; pyproject.toml ensures deterministic dependency pinning; Makefile provides a unified command set for local development and cloud deployment (make playground vs. make deploy). 
 
 ### API Design & Versioning
 FDAtlas: High-performance asynchronous API powered by FastAPI with auto-generated OpenAPI (Swagger) documentation; Semantic versioning (pyproject.toml) integrated into container labels and build metadata; Version-tagged images in Artifact Registry ensure predictable rollbacks; Standardized OIDC/JWT auth design for secure endpoint access.

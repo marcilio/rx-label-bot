@@ -30,9 +30,11 @@ from requests.exceptions import RequestException
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+STABLE_API = "api/v1/"
+BETA_API = "api/v1/beta/"
 BASE_URL = "http://127.0.0.1:8000/"
-STREAM_URL = BASE_URL + "run_sse"
-FEEDBACK_URL = BASE_URL + "feedback"
+STREAM_URL = BASE_URL + STABLE_API + "run_sse"
+FEEDBACK_URL = BASE_URL + BETA_API + "feedback"
 
 HEADERS = {"Content-Type": "application/json"}
 
@@ -120,7 +122,7 @@ def test_chat_stream(server_fixture: subprocess.Popen[str]) -> None:
     user_id = "test_user_123"
     session_data = {"state": {"preferred_language": "English", "visit_count": 1}}
 
-    session_url = f"{BASE_URL}/apps/app/users/{user_id}/sessions"
+    session_url = f"{BASE_URL}/{STABLE_API}apps/app/users/{user_id}/sessions"
     session_response = requests.post(
         session_url,
         headers=HEADERS,
