@@ -143,3 +143,24 @@ lint:
 	uv run ruff check . --diff
 	uv run ruff format . --check --diff
 	uv run ty check .
+
+# ==============================================================================
+# Frontend (React + Firebase)
+# ==============================================================================
+
+# Install frontend dependencies
+frontend-install:
+	cd frontend && npm install
+
+# Run the frontend locally in development mode
+frontend-dev:
+	cd frontend && npm run dev
+
+# Build the frontend for production
+frontend-build:
+	cd frontend && npm run build
+
+# Deploy the frontend to Firebase (Step 2: Terraform integration pending)
+frontend-deploy:
+	@echo "Frontend deployment will be integrated with Terraform in Step 2."
+	@echo "For now, make sure you have the Firebase CLI installed and run 'firebase deploy' in the frontend directory."

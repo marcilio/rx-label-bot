@@ -6,17 +6,20 @@ Document Q&A with RAG pipeline
 
 ```
 fdatlas-gcp/
-├── app/         # Core agent code
-│   ├── agent.py               # Main agent logic
-│   ├── fast_api_app.py        # FastAPI Backend server
-│   └── app_utils/             # App utilities and helpers
-├── .cloudbuild/               # CI/CD pipeline configurations for Google Cloud Build
-├── deployment/                # Infrastructure and deployment scripts
-├── notebooks/                 # Jupyter notebooks for prototyping and evaluation
-├── tests/                     # Unit, integration, and load tests
-├── GEMINI.md                  # AI-assisted development guide
-├── Makefile                   # Development commands
-└── pyproject.toml             # Project dependencies
+├── app/               # Core agent code
+│   ├── agent.py       # Main agent logic
+│   ├── fast_api_app.py # FastAPI Backend server
+│   └── app_utils/     # App utilities and helpers
+├── frontend/          # React + Vite frontend
+│   ├── src/           # Component and style source code
+│   └── public/        # Static assets
+├── .cloudbuild/       # CI/CD pipeline configurations
+├── deployment/        # Infrastructure and deployment scripts
+├── notebooks/         # Jupyter notebooks for prototyping
+├── tests/             # Unit and integration tests
+├── GEMINI.md          # AI-assisted development guide
+├── Makefile           # Development commands
+└── pyproject.toml     # Project dependencies
 ```
 
 > This project uses [Gemini CLI](https://github.com/google-gemini/gemini-cli) for AI-assisted development. The project context is pre-configured in `GEMINI.md`.
@@ -24,19 +27,29 @@ fdatlas-gcp/
 ## Requirements
 
 Before you begin, ensure you have:
-- **uv**: Python package manager (used for all dependency management in this project) - [Install](https://docs.astral.sh/uv/getting-started/installation/) ([add packages](https://docs.astral.sh/uv/concepts/dependencies/) with `uv add <package>`)
+- **uv**: Python package manager - [Install](https://docs.astral.sh/uv/getting-started/installation/)
+- **Node.js**: For frontend development - [Install](https://nodejs.org/)
 - **Google Cloud SDK**: For GCP services - [Install](https://cloud.google.com/sdk/docs/install)
-- **Terraform**: For infrastructure deployment - [Install](https://developer.hashicorp.com/terraform/downloads)
-- **make**: Build automation tool - [Install](https://www.gnu.org/software/make/) (pre-installed on most Unix-based systems)
-
+- **Terraform**: For infrastructure - [Install](https://developer.hashicorp.com/terraform/downloads)
 
 ## Quick Start
 
-Install required packages and launch the local development environment:
+Get the full-stack app running locally:
 
+### 1. Backend Setup
 ```bash
-make install && make playground
+make install
+make local-backend
 ```
+
+### 2. Frontend Setup
+Open a new terminal and run:
+```bash
+make frontend-install
+make frontend-dev
+```
+
+Open [http://localhost:5173](http://localhost:5173) to interact with **FDAtlas**.
 
 ## Commands
 
@@ -50,8 +63,32 @@ make install && make playground
 | `make local-backend` | Launch local development server with hot-reload                                             |
 | `make setup-dev-env` | Set up development environment resources using Terraform                                   |
 | `make data-ingestion`| Run data ingestion pipeline                                                                 |
+| `make frontend-dev`  | Launch React frontend in development mode                                                   |
+| `make frontend-install`| Install frontend dependencies (npm)                                                     |
 
 For full command options and usage, refer to the [Makefile](Makefile).
+
+## 🖥️ Frontend & Authorization
+
+The project includes a modern React-based frontend located in the `frontend/` directory.
+
+### Core Features
+- **React + Vite**: Fast, responsive UI with modern state management.
+- **Firebase Authentication**: Implements Google Login for secure user access.
+- **Real-time Streaming**: Uses Server-Sent Events (SSE) to stream agent responses for a snappy chat experience.
+
+### Authorization Strategy
+Secure communication between the frontend and backend is handled via **JSON Web Tokens (JWT)**:
+1. **Login**: Users authenticate through Firebase Google Auth.
+2. **Token Acquisition**: The frontend retrieves a short-lived JWT (ID Token) from Firebase.
+3. **Secure Requests**: Every API call to the FastAPI backend includes the `Authorization: Bearer <token>` header.
+4. **Backend Verification**: The backend verifies the token's validity, ensuring that requests only originate from authenticated users.
+
+To start the frontend:
+```bash
+make frontend-install
+make frontend-dev
+```
 
 ## 🛠️ Project Management
 
