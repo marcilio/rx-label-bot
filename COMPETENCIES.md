@@ -13,18 +13,22 @@ FDAtlas: Hybrid-model strategy utilizing Claude Sonnet for complex orchestration
 FDAtlas: Automated evaluation cycles using make eval-all against comprehensive grounding-focused evalsets; Trajectory matching assertions to verify correct tool-calling sequences; In-app Reviewer agent provides real-time quality scoring and feedback; Integrated telemetry sinks to BigQuery for longitudinal post-deployment monitoring.
 
 ### Domain-Applied AI/ML Expertise
-FDAtlas: TODO
+FDAtlas: Adopts a "Senior Clinical Pharmacologist" persona to anchor responses in professional pharmacological framing; Implements strict non-medical advice guardrails utilizing deterministic "Safe Refusal" scope locks ("cannot assist") for out-of-domain queries; Injects Vertex AI Model Armor via an ADK `ModelArmorPlugin` to filter prompt injections and maintain clinical RAI safety; Multi-agent workflow that explicitly prevents general-purpose medical diagnosis, keeping answers grounded exclusively in indexed FDA Drug Label materials.
 
 ## Scoping and Documentation
 
-* Links
-  * [Problem Definition](SCOPE_AND_DOCUMENTATION.md#problem-definition)
-  * [Proposed Solution](SCOPE_AND_DOCUMENTATION.md#proposed-solution)
-  * [Technical Scope & Constraints](SCOPE_AND_DOCUMENTATION.md#technical-scope--constraints)
-  * [Stakeholder Alignment & Success Criteria](SCOPE_AND_DOCUMENTATION.md#stakeholder-alignment--success-criteria)
-  * [System Design Artifacts](SCOPE_AND_DOCUMENTATION.md#system-design-artifacts)
-  * [Decision Records](SCOPE_AND_DOCUMENTATION.md#decision-records)
-  * [Operational Documentation](SCOPE_AND_DOCUMENTATION.md#operational-documentation)
+
+Include the full link: https://gitlab.com/google-cloud-ce/googlers/marciliofm/fdatlas-gcp/-/blob/main/{folder_or_file}?ref_type=heads
+
+* **Links**
+  * [Problem Definition](https://gitlab.com/google-cloud-ce/googlers/marciliofm/fdatlas-gcp/-/blob/main/SCOPE_AND_DOCUMENTATION.md#problem-definition)
+  * [Proposed Solution](https://gitlab.com/google-cloud-ce/googlers/marciliofm/fdatlas-gcp/-/blob/main/SCOPE_AND_DOCUMENTATION.md#proposed-solution)
+  * [Technical Scope & Constraints](https://gitlab.com/google-cloud-ce/googlers/marciliofm/fdatlas-gcp/-/blob/main/SCOPE_AND_DOCUMENTATION.md#technical-scope--constraints)
+  * [Stakeholder Alignment & Success Criteria](https://gitlab.com/google-cloud-ce/googlers/marciliofm/fdatlas-gcp/-/blob/main/SCOPE_AND_DOCUMENTATION.md#stakeholder-alignment--success-criteria)
+  * [System Design Artifacts](https://gitlab.com/google-cloud-ce/googlers/marciliofm/fdatlas-gcp/-/blob/main/SCOPE_AND_DOCUMENTATION.md#system-design-artifacts)
+  * [Decision Records](https://gitlab.com/google-cloud-ce/googlers/marciliofm/fdatlas-gcp/-/blob/main/SCOPE_AND_DOCUMENTATION.md#decision-records)
+  * [Operational Documentation](https://gitlab.com/google-cloud-ce/googlers/marciliofm/fdatlas-gcp/-/blob/main/SCOPE_AND_DOCUMENTATION.md#operational-documentation)
+
 
 
 ## Reliability & Resilience
