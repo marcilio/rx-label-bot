@@ -8,12 +8,12 @@ The proposed solution aims at replacing an existing inneficient keyword-based se
 
 The current FDA drug label search experience is based on a legacy keyword-driven system that is slow, rigid, and unable to effectively interpret natural language queries. Users must rely on exact keyword matching, which often leads to incomplete or misleading results.
 
-For example, a query such as “Can Propranolol cause tremors?” returns only a limited set of results where individual keywords (e.g., “can”, “propranolol”, “cause”, “tremors”) are highlighted, rather than providing a clear, contextual answer. The system does not understand intent, clinical context, or relationships between concepts, forcing users to manually interpret and validate results.
-
 ![Current Search Solution](docs/current_search_solution.png)
 *Figure 1: Current keyword-based interface demonstrating context-blind results.*
 
-* This approach creates several challenges:
+For example, a query such as “Can Propranolol cause tremors?” (see Figure 1) returns only a limited set of results where individual keywords (e.g., “can”, “propranolol”, “cause”, “tremors”) are highlighted, rather than providing a clear, contextual answer. The system does not understand intent, clinical context, or relationships between concepts, forcing users to manually interpret and validate results.
+
+This approach creates several challenges:
 * Lack of semantic understanding
 * Inefficient workflows for healthcare professionals
 * Poor accessibility for patients and non-expert users
