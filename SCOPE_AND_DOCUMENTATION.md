@@ -2,7 +2,7 @@
 
 The proposed solution aims at replacing an existing inneficient keyword-based search solution for FDA drug labels with a production-grade retrieval-augmented generation (RAG) platform. The new solution will be built using Google Cloud Platform (GCP) services and will be deployed in a secure and scalable manner.
 
-## Scoping and Documentation
+## SCOPING AND DOCUMENTATION
 
 ### Problem Definition
 
@@ -122,8 +122,6 @@ FDAtlas will be designed and developed as a scalable, secure, and conversational
 - **Model Limitations**: LLM outputs may be probabilistic and require guardrails and evaluation to ensure reliability  
 
 ---
-
-### Stakeholder Alignment & Success Criteria
 
 ### Stakeholder Alignment & Success Criteria
 

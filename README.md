@@ -1,6 +1,10 @@
-# fdatlas-gcp
+# FDAtlas
 
-Document Q&A with RAG pipeline
+FDAtlas is a conversational AI-based system designed to replace the existing keyword search solution with a natural language interface for querying FDA drug labels.
+
+* See the project's scope and documentation [here](SCOPE_AND_DOCUMENTATION.md).
+
+* See the list of FDE demonstrated competencies [here](COMPETENCIES.md).
 
 ## Project Structure
 
@@ -31,6 +35,10 @@ Before you begin, ensure you have:
 - **Node.js**: For frontend development - [Install](https://nodejs.org/)
 - **Google Cloud SDK**: For GCP services - [Install](https://cloud.google.com/sdk/docs/install)
 - **Terraform**: For infrastructure - [Install](https://developer.hashicorp.com/terraform/downloads)
+
+## Architecture Overview
+
+![FDAtlas Key Architectural Components](docs/fdatlas_gcp_architecture.png)
 
 ## Quick Start
 
