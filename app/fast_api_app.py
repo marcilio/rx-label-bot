@@ -13,12 +13,12 @@
 # limitations under the License.
 
 import os
-from urllib.parse import quote
 
 import google.auth
 from fastapi import FastAPI
 from google.adk.cli.fast_api import get_fast_api_app
 from google.cloud import logging as google_cloud_logging
+from sqlalchemy.engine import URL
 
 from app.app_utils.telemetry import setup_telemetry
 from app.app_utils.typing import Feedback
@@ -44,19 +44,16 @@ instance_connection_name = os.environ.get("INSTANCE_CONNECTION_NAME")
 
 session_service_uri = None
 if instance_connection_name and db_pass:
-    # Use Unix socket for Cloud SQL
-    # URL-encode username and password to handle special characters (e.g., '[', '?', '#', '$')
-    # These characters can cause URL parsing errors, especially '[' which triggers IPv6 validation
-    encoded_user = quote(db_user, safe="")
-    encoded_pass = quote(db_pass, safe="")
-    # URL-encode the connection name to prevent colons from being misinterpreted
-    encoded_instance = instance_connection_name.replace(":", "%3A")
-
-    session_service_uri = (
-        f"postgresql+asyncpg://{encoded_user}:{encoded_pass}@"
-        f"/{db_name}"
-        f"?host=/cloudsql/{encoded_instance}"
-    )
+    # Use SQLAlchemy's URL object to construct the connection string.
+    # This is a safer and cleaner alternative to manual f-string interpolation
+    # of credentials, which can be flagged by security scanners.
+    session_service_uri = URL.create(
+        drivername="postgresql+asyncpg",
+        username=db_user,
+        password=db_pass,
+        database=db_name,
+        query={"host": f"/cloudsql/{instance_connection_name}"}
+    ).render_as_string(hide_password=False)
 
 artifact_service_uri = f"gs://{logs_bucket_name}" if logs_bucket_name else None
 
