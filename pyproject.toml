@@ -117,3 +117,8 @@ session_type = "cloud_sql"
 cicd_runner = "google_cloud_build"
 include_data_ingestion = true
 datastore = "vertex_ai_search"
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+default = true
