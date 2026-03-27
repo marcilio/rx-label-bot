@@ -1,6 +1,6 @@
 # FDAtlas
 
-FDAtlas is a conversational AI-based system designed to replace the existing keyword search solution with a natural language interface for querying FDA drug labels.
+FDAtlas is a conversational AI-based system designed to replace the [existing keyword search solution](https://www.fda.gov/search?s=JARDIANCE) provided by the FDA with a natural language conversational interface for querying FDA drug labels based on AI agents.
 
 * See the project's scope and documentation [here](SCOPE_AND_DOCUMENTATION.md).
 
