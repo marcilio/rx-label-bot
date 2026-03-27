@@ -6,6 +6,16 @@ FDAtlas is a conversational AI-based system designed to replace the existing key
 
 * See the list of FDE demonstrated competencies [here](COMPETENCIES.md).
 
+## How it works
+
+Below is a screenshot of a regular user interaction with the FDAtlas ChatBot, where a user asks for information about a drug and the chatbot provides a concise answer with the source of the information.
+
+![FDAtlas regular interaction](docs/fdatlas-screenshot-01.png)
+
+The following screenshot shows the same interaction, but this time the user's question contains Personally Identifiable Information (PII). The question is blocked by the Model Armor plugin, which is part of the AI Security and Guardrails implemented in this project.
+
+![FDAtlas PII blocked](docs/fdatlas-screenshot-02.png)
+
 ## Project Structure
 
 ```
