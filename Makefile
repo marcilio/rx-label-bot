@@ -3,8 +3,8 @@
 # Installation & Setup
 # ==============================================================================
 
-# Install dependencies using uv package manager
-install:
+# Install backend dependencies using uv package manager
+backend-install:
 	@command -v uv >/dev/null 2>&1 || { echo "uv is not installed. Installing uv..."; curl -LsSf https://astral.sh/uv/0.8.13/install.sh | sh; source $HOME/.local/bin/env; }
 	uv sync
 
@@ -27,35 +27,52 @@ playground:
 # Local Development Commands
 # ==============================================================================
 
-# Launch local development server with hot-reload
-# Usage: make local-backend [PORT=8000] - Specify PORT for parallel scenario testing
-local-backend:
+# Launch backend dev server with hot-reload
+# Usage: make backend-dev [PORT=8000] - Specify PORT for parallel scenario testing
+backend-dev:
 	uv run uvicorn app.fast_api_app:app --host localhost --port $(or $(PORT),8000) --reload
+
+# Launch frontend dev server
+frontend-dev:
+	cd frontend && npm run dev
 
 # ==============================================================================
 # Backend Deployment Targets
 # ==============================================================================
 
-# Deploy the agent remotely
-# Usage: make deploy [IAP=true] [PORT=8080] - Set IAP=true to enable Identity-Aware Proxy, PORT to specify container port
-deploy:
+# Deploy both backend and frontend remotely
+deploy: backend-deploy frontend-deploy
+
+# Deploy the Python FastAPI backend
+# Usage: make backend-deploy [PORT=8080] - Specify container port
+backend-deploy:
 	PROJECT_ID=$$(gcloud config get-value project) && \
-	gcloud beta run deploy fdatlas-gcp \
+	gcloud beta run deploy fdatlas-gcp-backend \
 		--source . \
 		--memory "4Gi" \
 		--project $$PROJECT_ID \
 		--region "us-central1" \
-		--no-allow-unauthenticated \
+		--allow-unauthenticated \
 		--no-cpu-throttling \
+		--ingress "internal-and-cloud-load-balancing" \
 		--labels "created-by=adk" \
 		--update-build-env-vars "AGENT_VERSION=$(shell awk -F'"' '/^version = / {print $$2}' pyproject.toml || echo '0.0.0')" \
 		--update-env-vars \
 		"DATA_STORE_ID=fdatlas-gcp-collection_documents,DATA_STORE_REGION=global" \
-		$(if $(IAP),--iap) \
 		$(if $(PORT),--port=$(PORT))
 
-# Alias for 'make deploy' for backward compatibility
-backend: deploy
+# Deploy the React NGINX frontend
+frontend-deploy:
+	PROJECT_ID=$$(gcloud config get-value project) && \
+	gcloud beta run deploy fdatlas-gcp-frontend \
+		--source ./frontend \
+		--memory "1Gi" \
+		--project $$PROJECT_ID \
+		--region "us-central1" \
+		--allow-unauthenticated \
+		--ingress "internal-and-cloud-load-balancing" \
+		--labels "created-by=adk"
+
 
 # ==============================================================================
 # Data Ingestion (Vertex AI Search)
@@ -87,6 +104,7 @@ sync-data:
 
 # Set up development environment resources using Terraform
 setup-dev-env:
+	if [ -f .env ]; then set -a; . ./.env; set +a; fi; \
 	PROJECT_ID=$$(gcloud config get-value project) && \
 	(cd deployment/terraform/dev && terraform init && terraform apply --var-file vars/env.tfvars --var dev_project_id=$$PROJECT_ID --auto-approve)
 
@@ -152,15 +170,9 @@ lint:
 frontend-install:
 	cd frontend && npm install
 
-# Run the frontend locally in development mode
-frontend-dev:
-	cd frontend && npm run dev
-
 # Build the frontend for production
 frontend-build:
 	cd frontend && npm run build
 
-# Deploy the frontend to Firebase (Step 2: Terraform integration pending)
-frontend-deploy:
-	@echo "Frontend deployment will be integrated with Terraform in Step 2."
-	@echo "For now, make sure you have the Firebase CLI installed and run 'firebase deploy' in the frontend directory."
+# Deploy the frontend to Cloud Run natively
+frontend-deploy: deploy-frontend

@@ -40,14 +40,16 @@ Before you begin, ensure you have:
 
 ![FDAtlas Key Architectural Components](docs/fdatlas_gcp_architecture.png)
 
+This solution is deployed on Google Cloud and is composed of a React-based frontend and a Python FastAPI backend, both running as separate Cloud Run services. A global external HTTPS load balancer is configured to route traffic to the appropriate service based on the URL path. Authentication is handled by Identity-Aware Proxy (IAP), which secures access to the application and provides user identity to the backend. This architecture allows both frontend and backend to be served from the same domain, which eliminates the need for Cross-Origin Resource Sharing (CORS) and simplifies the overall setup.
+
 ## Quick Start
 
 Get the full-stack app running locally:
 
 ### 1. Backend Setup
 ```bash
-make install
-make local-backend
+make backend-install
+make backend-dev
 ```
 
 ### 2. Frontend Setup
@@ -63,16 +65,16 @@ Open [http://localhost:5173](http://localhost:5173) to interact with **FDAtlas**
 
 | Command              | Description                                                                                 |
 | -------------------- | ------------------------------------------------------------------------------------------- |
-| `make install`       | Install dependencies using uv                                                               |
+| `make backend-install` | Install backend dependencies using uv                                                       |
+| `make frontend-install`| Install frontend dependencies (npm)                                                         |
 | `make playground`    | Launch local development environment                                                        |
 | `make lint`          | Run code quality checks                                                                     |
 | `make test`          | Run unit and integration tests                                                              |
 | `make deploy`        | Deploy agent to Cloud Run                                                                   |
-| `make local-backend` | Launch local development server with hot-reload                                             |
-| `make setup-dev-env` | Set up development environment resources using Terraform                                   |
-| `make data-ingestion`| Run data ingestion pipeline                                                                 |
+| `make backend-dev`   | Launch local development server with hot-reload                                             |
 | `make frontend-dev`  | Launch React frontend in development mode                                                   |
-| `make frontend-install`| Install frontend dependencies (npm)                                                     |
+| `make setup-dev-env` | Set up development environment resources using Terraform                                    |
+| `make data-ingestion`| Run data ingestion pipeline                                                                 |
 
 For full command options and usage, refer to the [Makefile](Makefile).
 
@@ -82,15 +84,15 @@ The project includes a modern React-based frontend located in the `frontend/` di
 
 ### Core Features
 - **React + Vite**: Fast, responsive UI with modern state management.
-- **Firebase Authentication**: Implements Google Login for secure user access.
+- **Identity-Aware Proxy (IAP)**: Authentication for secure user access for the frontend and backend.
 - **Real-time Streaming**: Uses Server-Sent Events (SSE) to stream agent responses for a snappy chat experience.
 
 ### Authorization Strategy
-Secure communication between the frontend and backend is handled via **JSON Web Tokens (JWT)**:
-1. **Login**: Users authenticate through Firebase Google Auth.
-2. **Token Acquisition**: The frontend retrieves a short-lived JWT (ID Token) from Firebase.
-3. **Secure Requests**: Every API call to the FastAPI backend includes the `Authorization: Bearer <token>` header.
-4. **Backend Verification**: The backend verifies the token's validity, ensuring that requests only originate from authenticated users.
+Secure communication between the frontend and backend is handled via **Identity-Aware Proxy (IAP)** and a **Global Application Load Balancer**:
+1. **Unified Domain**: Both the frontend and backend are deployed as independent Cloud Run services behind a single Load Balancer (`/*` for UI, `/api/*` for Backend).
+2. **Zero-Trust Login**: Users are intercepted by Google IAP at the edge before reaching any service. Unauthenticated users are redirected to the Google login screen.
+3. **Token Injection**: Upon successful login, IAP injects a cryptographic JWT asserting the user's identity via the `x-goog-iap-jwt-assertion` header.
+4. **Backend Verification**: The FastAPI backend cryptographically verifies this JWT assertion to identify the user, ensuring a secure Zero-Trust architecture without requiring client-side tokens.
 
 To start the frontend:
 ```bash

@@ -15,14 +15,28 @@
 steps:
 
   - name: "gcr.io/cloud-builders/gcloud-slim"
-    id: trigger-deployment
+    id: trigger-deployment-backend
     entrypoint: gcloud
     args:
       - "run"
       - "deploy"
-      - "fdatlas-gcp"
+      - "fdatlas-gcp-backend"
       - "--image"
-      - "$_REGION-docker.pkg.dev/$PROJECT_ID/$_ARTIFACT_REGISTRY_REPO_NAME/$_CONTAINER_NAME"
+      - "$_REGION-docker.pkg.dev/$PROJECT_ID/$_ARTIFACT_REGISTRY_REPO_NAME/$_CONTAINER_NAME-backend"
+      - "--region"
+      - "$_REGION"
+      - "--project"
+      - $_PROD_PROJECT_ID
+
+  - name: "gcr.io/cloud-builders/gcloud-slim"
+    id: trigger-deployment-frontend
+    entrypoint: gcloud
+    args:
+      - "run"
+      - "deploy"
+      - "fdatlas-gcp-frontend"
+      - "--image"
+      - "$_REGION-docker.pkg.dev/$PROJECT_ID/$_ARTIFACT_REGISTRY_REPO_NAME/$_CONTAINER_NAME-frontend"
       - "--region"
       - "$_REGION"
       - "--project"

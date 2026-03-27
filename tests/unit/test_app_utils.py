@@ -46,16 +46,16 @@ async def test_model_armor_plugin_callback():
     # Mock LLM request object
     class MockLlmRequest:
         def __init__(self):
-            self.generate_content_config = None
+            self.config = None
             
     llm_request = MockLlmRequest()
     
     await plugin.before_model_callback(callback_context=mock_ctx, llm_request=llm_request)
     
-    assert llm_request.generate_content_config is not None
+    assert llm_request.config is not None
     # We check if model_armor_config was set. 
     # Since we use genai_types.ModelArmorConfig if possible, or fallback to dict
-    config = llm_request.generate_content_config.model_armor_config
+    config = llm_request.config.model_armor_config
     if isinstance(config, dict):
         assert config["template_name"] == "projects/p/locations/l/templates/t"
     else:
@@ -69,11 +69,11 @@ async def test_model_armor_plugin_no_template():
     # Use a simple object to verify no attributes are added
     class SimpleRequest:
         def __init__(self):
-            self.generate_content_config = None
+            self.config = None
             
     llm_request = SimpleRequest()
     
     result = await plugin.before_model_callback(callback_context=MagicMock(), llm_request=llm_request)
     assert result is None
-    # Verify generate_content_config was not touched
-    assert llm_request.generate_content_config is None
+    # Verify config was not touched
+    assert llm_request.config is None

@@ -149,7 +149,7 @@ dmypy.json
 .terraform*
 .Terraform*
 *.tfstate
-*.tfstate.backup
+*.tfstate*.backup
 *.tfstate.lock.info
 
 

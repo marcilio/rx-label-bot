@@ -1,21 +1,39 @@
 import React, { useState, useEffect } from 'react';
-import { AuthProvider, useAuth } from './auth/AuthProvider';
 import Sidebar from './components/Sidebar';
 import ChatArena from './components/ChatArena';
 import { Bot, User, Github, Terminal, Calendar } from 'lucide-react';
 import './index.css';
 import './styles/components.css';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+// Using relative paths so the browser naturally attaches the IAP domain cookie
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 const API_BASE_URL = `${BASE_URL}/api/v1`;
 
 const AppContent = () => {
-  const { user, getToken, login, logout } = useAuth();
+  const [user, setUser] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [activeSessionId, setActiveSessionId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [currentStreamingText, setCurrentStreamingText] = useState('');
+
+  // Fetch IAP Authenticated User on mount
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/user/me`, { credentials: 'same-origin' });
+        if (res.ok) {
+          const data = await res.json();
+          setUser({ uid: data.email, ...data });
+        } else {
+          console.error("Failed to authenticate with backend");
+        }
+      } catch (err) {
+        console.error("Network error fetching user:", err);
+      }
+    };
+    fetchUser();
+  }, []);
 
   // Initial session load
   useEffect(() => {
@@ -35,10 +53,7 @@ const AppContent = () => {
 
   const fetchSessions = async () => {
     try {
-      const token = await getToken();
-      const res = await fetch(`${API_BASE_URL}/apps/app/users/${user.uid}/sessions`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
+      const res = await fetch(`${API_BASE_URL}/apps/app/users/${user.uid}/sessions`, { credentials: 'same-origin' });
       const data = await res.json();
       setSessions(data);
     } catch (err) {
@@ -48,10 +63,10 @@ const AppContent = () => {
 
   const handleNewSession = async () => {
     try {
-      const token = await getToken();
       const res = await fetch(`${API_BASE_URL}/apps/app/users/${user.uid}/sessions`, {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
         body: JSON.stringify({ state: {}, events: [] })
       });
       const data = await res.json();
@@ -69,10 +84,7 @@ const AppContent = () => {
     localStorage.setItem('fdatlas_active_session_id', sessionId);
     
     try {
-      const token = await getToken();
-      const res = await fetch(`${API_BASE_URL}/apps/app/users/${user.uid}/sessions/${sessionId}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
+      const res = await fetch(`${API_BASE_URL}/apps/app/users/${user.uid}/sessions/${sessionId}`, { credentials: 'same-origin' });
       const session = await res.json();
       
       if (session && session.events) {
@@ -94,10 +106,9 @@ const AppContent = () => {
 
   const handleDeleteSession = async (sessionId) => {
     try {
-      const token = await getToken();
       await fetch(`${API_BASE_URL}/apps/app/users/${user.uid}/sessions/${sessionId}`, {
         method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
+        credentials: 'same-origin'
       });
       setSessions(sessions.filter(s => s.id !== sessionId));
       if (activeSessionId === sessionId) {
@@ -117,14 +128,13 @@ const AppContent = () => {
     setCurrentStreamingText('');
 
     try {
-      const token = await getToken();
       const response = await fetch(`${API_BASE_URL}/run_sse`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
           'Accept': 'text/event-stream'
         },
+        credentials: 'same-origin',
         body: JSON.stringify({
           appName: "app",
           userId: user.uid,
@@ -154,10 +164,13 @@ const AppContent = () => {
           if (line.startsWith('data: ')) {
             try {
               const eventData = JSON.parse(line.slice(6));
-              // ADK event structure: event_type, content, etc.
               if (eventData.content && eventData.content.parts) {
                 const partText = eventData.content.parts[0].text || "";
-                accumulatedText += partText;
+                if (eventData.partial) {
+                  accumulatedText += partText;
+                } else if (!accumulatedText && partText) {
+                  accumulatedText = partText;
+                }
                 setCurrentStreamingText(accumulatedText);
               }
             } catch (e) {
@@ -182,10 +195,7 @@ const AppContent = () => {
       <div className="login-screen empty-state">
         <Bot size={100} color="#3b82f6" />
         <h1>FDAtlas</h1>
-        <p>The Intelligent Companion for FDA Clinical Insights</p>
-        <button onClick={login} className="btn-new-session" style={{ maxWidth: '200px' }}>
-          Login with Google
-        </button>
+        <p>Loading application resources securely via IAP...</p>
       </div>
     );
   }
@@ -199,7 +209,7 @@ const AppContent = () => {
         onNewSession={handleNewSession}
         onDeleteSession={handleDeleteSession}
         user={user}
-        onLogout={logout}
+        onLogout={() => window.location.href = '/_gcp_iap/clear_login_cookie'}
       />
       
       <main className="content-area">
@@ -228,10 +238,4 @@ const AppContent = () => {
   );
 };
 
-const App = () => (
-  <AuthProvider>
-    <AppContent />
-  </AuthProvider>
-);
-
-export default App;
+export default AppContent;

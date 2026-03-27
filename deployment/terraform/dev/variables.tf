@@ -57,3 +57,16 @@ variable "app_sa_roles" {
     "roles/modelarmor.user",
   ]
 }
+
+variable "iap_oauth2_client_id" {
+  type        = string
+  description = "The OAuth2 Client ID for IAP."
+  default     = "" # Can be loaded via env var or tfvars
+}
+
+variable "iap_oauth2_client_secret" {
+  type        = string
+  description = "The OAuth2 Client Secret for IAP."
+  sensitive   = true
+  default     = ""
+}

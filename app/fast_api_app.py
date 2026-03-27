@@ -77,6 +77,22 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+from app.app_utils.auth import verify_iap_middleware
+app.middleware("http")(verify_iap_middleware)
+
+from fastapi import Request
+
+@app.get("/api/v1/user/me")
+def get_current_user(request: Request):
+    # Extracts the authenticated user's details from the IAP JWT assertion (set by middleware)
+    user_info = getattr(request.state, "user", None)
+    if user_info:
+        email = user_info.get("email", "unknown@domain.com")
+        return {"email": email, "name": user_info.get("name", "Authorized User")}
+    
+    # Fallback for local development when IAP is bypassed
+    return {"email": "local_dev@example.com", "name": "Local Developer"}
+
 # 1. Mount core/stable endpoints under /api/v1
 app.mount("/api/v1", adk_app)
 

@@ -13,34 +13,43 @@
 # limitations under the License.
 
 steps:
-  # Build and Push
+  # Build and Push Backend
   - name: "gcr.io/cloud-builders/docker"
-    args:
-      [
-        "build",
-        "-t",
-        "$_REGION-docker.pkg.dev/$PROJECT_ID/$_ARTIFACT_REGISTRY_REPO_NAME/$_CONTAINER_NAME",
-        "--build-arg",
-        "COMMIT_SHA=$COMMIT_SHA",
-        ".",
-      ]
+    args: [ "build", "-t", "$_REGION-docker.pkg.dev/$PROJECT_ID/$_ARTIFACT_REGISTRY_REPO_NAME/$_CONTAINER_NAME-backend", "--build-arg", "COMMIT_SHA=$COMMIT_SHA", "." ]
   - name: "gcr.io/cloud-builders/docker"
-    args:
-      [
-        "push",
-        "$_REGION-docker.pkg.dev/$PROJECT_ID/$_ARTIFACT_REGISTRY_REPO_NAME/$_CONTAINER_NAME",
-      ]
+    args: [ "push", "$_REGION-docker.pkg.dev/$PROJECT_ID/$_ARTIFACT_REGISTRY_REPO_NAME/$_CONTAINER_NAME-backend" ]
 
-  # Deploy to Staging
+  # Build and Push Frontend
+  - name: "gcr.io/cloud-builders/docker"
+    args: [ "build", "-t", "$_REGION-docker.pkg.dev/$PROJECT_ID/$_ARTIFACT_REGISTRY_REPO_NAME/$_CONTAINER_NAME-frontend", "--build-arg", "COMMIT_SHA=$COMMIT_SHA", "./frontend" ]
+  - name: "gcr.io/cloud-builders/docker"
+    args: [ "push", "$_REGION-docker.pkg.dev/$PROJECT_ID/$_ARTIFACT_REGISTRY_REPO_NAME/$_CONTAINER_NAME-frontend" ]
+
+  # Deploy Backend to Staging
   - name: "gcr.io/cloud-builders/gcloud"
-    id: deploy-staging
+    id: deploy-staging-backend
     entrypoint: gcloud
     args:
       - "run"
       - "deploy"
-      - "fdatlas-gcp"
+      - "fdatlas-gcp-backend"
       - "--image"
-      - "$_REGION-docker.pkg.dev/$PROJECT_ID/$_ARTIFACT_REGISTRY_REPO_NAME/$_CONTAINER_NAME"
+      - "$_REGION-docker.pkg.dev/$PROJECT_ID/$_ARTIFACT_REGISTRY_REPO_NAME/$_CONTAINER_NAME-backend"
+      - "--region"
+      - "${_REGION}"
+      - "--project"
+      - "${_STAGING_PROJECT_ID}"
+
+  # Deploy Frontend to Staging
+  - name: "gcr.io/cloud-builders/gcloud"
+    id: deploy-staging-frontend
+    entrypoint: gcloud
+    args:
+      - "run"
+      - "deploy"
+      - "fdatlas-gcp-frontend"
+      - "--image"
+      - "$_REGION-docker.pkg.dev/$PROJECT_ID/$_ARTIFACT_REGISTRY_REPO_NAME/$_CONTAINER_NAME-frontend"
       - "--region"
       - "${_REGION}"
       - "--project"

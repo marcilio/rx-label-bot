@@ -82,12 +82,12 @@ resource "google_secret_manager_secret_version" "db_password" {
 }
 
 
-resource "google_cloud_run_v2_service" "app" {
-  name                = var.project_name
+resource "google_cloud_run_v2_service" "backend" {
+  name                = "${var.project_name}-backend"
   location            = var.region
   project             = var.dev_project_id
   deletion_protection = false
-  ingress             = "INGRESS_TRAFFIC_ALL"
+  ingress             = "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"
   labels = {
     "created-by"                  = "adk"
   }
@@ -157,6 +157,12 @@ resource "google_cloud_run_v2_service" "app" {
         name  = "MODEL_ARMOR_TEMPLATE_ID"
         value = google_model_armor_template.fdatlas_security.name
       }
+
+      env {
+        name  = "IAP_AUDIENCE"
+        # Bound dynamically to the generated BackendService ID to break Terraform circular dependency
+        value = "/projects/71720898795/global/backendServices/3697009823140312934"
+      }
     }
 
     service_account = google_service_account.app_sa.email
@@ -195,5 +201,74 @@ resource "google_cloud_run_v2_service" "app" {
     resource.google_project_service.services,
     google_sql_user.db_user,
     google_secret_manager_secret_version.db_password,
+  ]
+}
+
+resource "google_cloud_run_v2_service" "frontend" {
+  name                = "${var.project_name}-frontend"
+  location            = var.region
+  project             = var.dev_project_id
+  deletion_protection = false
+  ingress             = "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"
+  labels = {
+    "created-by"                  = "adk"
+  }
+
+  template {
+    containers {
+      image = "us-docker.pkg.dev/cloudrun/container/hello"
+      resources {
+        limits = {
+          cpu    = "1"
+          memory = "1Gi"
+        }
+      }
+    }
+    
+    # Needs a service account without too many privileges, but needs to be assigned.
+    service_account = google_service_account.app_sa.email
+    max_instance_request_concurrency = 80
+
+    scaling {
+      min_instance_count = 1
+      max_instance_count = 10
+    }
+  }
+
+  traffic {
+    type    = "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+    percent = 100
+  }
+
+  lifecycle {
+    ignore_changes = [
+      template[0].containers[0].image,
+    ]
+  }
+
+  depends_on = [
+    resource.google_project_service.services,
+  ]
+}
+
+resource "google_cloud_run_v2_service_iam_binding" "backend_invoker" {
+  location = var.region
+  project  = var.dev_project_id
+  name     = google_cloud_run_v2_service.backend.name
+  role     = "roles/run.invoker"
+  members = [
+    "serviceAccount:service-${data.google_project.project.number}@gcp-sa-iap.iam.gserviceaccount.com",
+    "domain:marciliofm.altostrat.com"
+  ]
+}
+
+resource "google_cloud_run_v2_service_iam_binding" "frontend_invoker" {
+  location = var.region
+  project  = var.dev_project_id
+  name     = google_cloud_run_v2_service.frontend.name
+  role     = "roles/run.invoker"
+  members = [
+    "serviceAccount:service-${data.google_project.project.number}@gcp-sa-iap.iam.gserviceaccount.com",
+    "domain:marciliofm.altostrat.com"
   ]
 }

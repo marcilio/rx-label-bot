@@ -38,13 +38,32 @@ class ModelArmorPlugin(BasePlugin):
             # If not, we can inject it via the underlying dict if needed, 
             # but here we follow the standard SDK pattern.
             llm_request.config.model_armor_config = genai_types.ModelArmorConfig(
-                template_name=self.template_id
+                prompt_template_name=self.template_id,
+                response_template_name=self.template_id
             )
         except Exception as e:
             logger.warning(f"Could not apply ModelArmorConfig via typed object: {e}. Falling back to dict.")
             # Fallback for dynamic assignment if type checking is too strict
             setattr(llm_request.config, 'model_armor_config', {
-                "template_name": self.template_id
+                "prompt_template_name": self.template_id,
+                "response_template_name": self.template_id
             })
-
         return None
+
+    async def after_model_callback(self, *, callback_context, llm_response):
+        """Checks if Model Armor flagged or redacted anything in the response."""
+        try:
+            if hasattr(llm_response, "prompt_feedback") and llm_response.prompt_feedback:
+                if getattr(llm_response.prompt_feedback, "block_reason", None):
+                    logger.info(f"ModelArmor triggered: Prompt blocked. Reason: {llm_response.prompt_feedback.block_reason}")
+                
+            if hasattr(llm_response, "candidates") and llm_response.candidates:
+                for idx, cand in enumerate(llm_response.candidates):
+                    if getattr(cand, "finish_reason", None):
+                        reason = str(cand.finish_reason).upper()
+                        if "SAFETY" in reason or "BLOCK" in reason or "SPI" in reason:
+                            logger.info(f"ModelArmor triggered: Candidate {idx} blocked with finish_reason={cand.finish_reason}")
+        except Exception as e:
+            logger.debug(f"Error checking Model Armor trigger status: {e}")
+            
+        return llm_response

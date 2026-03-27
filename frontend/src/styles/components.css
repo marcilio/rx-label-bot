@@ -439,3 +439,12 @@
   color: var(--text-primary);
   font-size: 1.5rem;
 }
+
+.session-indicator {
+  font-size: 0.75rem;
+  color: var(--text-dimmed);
+  text-align: center;
+  margin-top: 0.75rem;
+  letter-spacing: 0.5px;
+  font-family: 'JetBrains Mono', monospace;
+}

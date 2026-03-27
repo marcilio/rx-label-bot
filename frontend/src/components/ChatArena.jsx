@@ -87,6 +87,11 @@ const ChatArena = ({ messages, activeSessionId, isLoading, currentStreamingText,
             <Send size={18} />
           </button>
         </form>
+        {activeSessionId && (
+          <div className="session-indicator">
+            Session ID: {activeSessionId.substring(0, 6)}
+          </div>
+        )}
       </div>
     </>
   );

@@ -18,7 +18,18 @@ from dotenv import load_dotenv, find_dotenv
 
 load_dotenv(find_dotenv())
 
+import sys
+
 def get_logger(name: str) -> logging.Logger:
     logger = logging.getLogger(name)
-    logger.setLevel(os.getenv("LOG_LEVEL", "INFO").upper())
+    level_str = os.getenv("LOG_LEVEL", "INFO").upper()
+    logger.setLevel(level_str)
+    
+    if not logger.handlers:
+        handler = logging.StreamHandler(sys.stdout)
+        handler.setLevel(level_str)
+        formatter = logging.Formatter('%(levelname)s:     %(name)s - %(message)s')
+        handler.setFormatter(formatter)
+        logger.addHandler(handler)
+        
     return logger

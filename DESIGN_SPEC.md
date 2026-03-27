@@ -63,5 +63,5 @@ FDAtlas-GCP is an AI-powered pharmaceutical assistant designed to provide accura
 - [x] Multi-agent orchestration logic.
 - [x] State persistence with `save_answer`.
 - [x] Integration tests for happy path and refusal.
-- [ ] Comprehensive evalsets for accuracy and safety.
-- [ ] RAG grounding evaluation (Hallucinations V1).
+- [x] Comprehensive evalsets for accuracy and safety.
+- [x] RAG grounding evaluation (Hallucinations V1).

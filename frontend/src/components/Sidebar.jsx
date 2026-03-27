@@ -44,7 +44,7 @@ const Sidebar = ({ sessions, activeSessionId, onSelectSession, onNewSession, onD
             <User size={16} />
           </div>
           <div className="user-details">
-            <div className="user-name">{user?.displayName || 'Pharmacologist'}</div>
+            <div className="user-name">{user?.email || user?.name || 'Pharmacologist'}</div>
             <button onClick={onLogout} className="btn-logout">
               <LogOut size={14} />
               <span>Logout</span>
