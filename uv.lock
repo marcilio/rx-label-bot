@@ -1115,6 +1115,7 @@ lint = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "ipykernel" },
     { name = "nest-asyncio" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
@@ -1142,6 +1143,7 @@ provides-extras = ["jupyter", "eval", "lint"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "ipykernel", specifier = ">=7.2.0" },
     { name = "nest-asyncio", specifier = ">=1.6.0,<2.0.0" },
     { name = "pytest", specifier = ">=8.3.4,<9.0.0" },
     { name = "pytest-asyncio", specifier = ">=0.23.8,<1.0.0" },

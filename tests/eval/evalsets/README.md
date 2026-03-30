@@ -16,7 +16,7 @@ The **`comprehensive.evalset.json`** is the primary test suite for FDAtlas. It c
 make eval
 
 # Run a specific evalset
-make eval EVALSET=tests/eval/evalsets/basic.evalset.json
+make eval EVALSET=tests/eval/evalsets/comprehensive.evalset.json
 
 # Run all evalsets in this directory
 make eval-all
@@ -24,7 +24,7 @@ make eval-all
 
 ## Evalset Format
 
-Each `.evalset.json` follows the ADK evaluation format. A typical multi-agent case looks like this:
+Each `comprehensive.evalset.json` follows the ADK evaluation format. A typical multi-agent case looks like this:
 
 ```json
 {

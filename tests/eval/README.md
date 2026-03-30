@@ -8,7 +8,7 @@ FDAtlas uses a two-layered evaluation approach configured in `eval_config.json`:
 
 ### 1. Rubric-Based Quality (Primary)
 We use **`rubric_based_final_response_quality_v1`** to ensure the agent's answers are clinically accurate and safe.
-- **Judge Model**: `gemini-3-flash-preview`
+- **Judge Model**: `gemini-3-pro-preview`
 - **Threshold**: `0.8` (Requires "Good" or "Excellent" rating)
 - **Rubrics**:
   - `relevance`: Does the response address the drug query?
