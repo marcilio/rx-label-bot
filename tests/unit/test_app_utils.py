@@ -57,9 +57,9 @@ async def test_model_armor_plugin_callback():
     # Since we use genai_types.ModelArmorConfig if possible, or fallback to dict
     config = llm_request.config.model_armor_config
     if isinstance(config, dict):
-        assert config["template_name"] == "projects/p/locations/l/templates/t"
+        assert config["prompt_template_name"] == "projects/p/locations/l/templates/t"
     else:
-        assert config.template_name == "projects/p/locations/l/templates/t"
+        assert config.prompt_template_name == "projects/p/locations/l/templates/t"
 
 @pytest.mark.asyncio
 async def test_model_armor_plugin_no_template():
