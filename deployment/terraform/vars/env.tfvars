@@ -22,3 +22,6 @@ repository_name = "fdatlas-gcp"
 region = "us-central1"
 #The value can only be one of "global", "us" and "eu".
 data_store_region = "us"
+
+gemini_region    = "us-central1"
+anthropic_region = "us-east5"

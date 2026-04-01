@@ -8,3 +8,6 @@ dev_project_id = "fdatlas-1772472263"
 region = "us-central1"
 # The value can only be one of "global", "us" and "eu".
 data_store_region = "global"
+
+gemini_region    = "us-central1"
+anthropic_region = "us-east5"

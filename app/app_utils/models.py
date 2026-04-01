@@ -16,6 +16,7 @@ import os
 from enum import Enum
 from typing import Union, Optional, Dict
 from google.adk.models import LLMRegistry
+from app.config import settings
 from app.app_utils.retry_options import get_retry_options
 
 class ModelType(str, Enum):
@@ -27,6 +28,7 @@ class ModelFamily(str, Enum):
     """Supported model provider families."""
     GEMINI = "gemini"
     ANTHROPIC = "anthropic"
+
 
 # Model Configuration Maps
 # --------------------------------------------------------------------------
@@ -43,7 +45,7 @@ MODEL_CONFIGS: Dict[ModelFamily, Dict[ModelType, str]] = {
     }
 }
 
-def get_model(family: Union[ModelFamily, str] = ModelFamily.ANTHROPIC, model_type: Union[ModelType, str] = ModelType.LITE):
+def get_model(family: Union[ModelFamily, str] = ModelFamily.ANTHROPIC, model_type: Union[ModelType, str] = ModelType.LITE, location: Optional[str] = None):
     """
     Factory function that returns an initialized LLM instance.
     
@@ -53,6 +55,7 @@ def get_model(family: Union[ModelFamily, str] = ModelFamily.ANTHROPIC, model_typ
     Args:
         family: The provider family (GEMINI or ANTHROPIC). Defaults to ANTHROPIC.
         model_type: The tier of model capability (LITE or PRO). Defaults to LITE.
+        location: Optional location override for the model (e.g. us-east5 or us-central1).
         
     Returns:
         An instance of a BaseLlm subclass configured with retry options.
@@ -80,14 +83,47 @@ def get_model(family: Union[ModelFamily, str] = ModelFamily.ANTHROPIC, model_typ
     if not model_name:
         raise ValueError(f"No model name configured for family {family} and type {model_type}")
 
-    # 4. Resolve and instantiate using ADK's Registry
-    # This automatically handles provider classes like Gemini, Claude, and LiteLlm.
+    # 4. Resolve location dynamically using centralized settings
+    if family == ModelFamily.GEMINI:
+        resolved_location = location or settings.gemini_region
+    elif family == ModelFamily.ANTHROPIC:
+        resolved_location = location or settings.anthropic_region
+    else:
+        resolved_location = location or "global"
+
+    # 5. Resolve and instantiate using ADK's Registry
     try:
         model_class = LLMRegistry.resolve(model_name)
     except ValueError as e:
         raise ValueError(f"Failed to resolve model '{model_name}' for family {family}: {e}") from e
 
-    return model_class(
-        model=model_name,
-        retry_options=get_retry_options(),
-    )
+    # 6. Override GOOGLE_CLOUD_LOCATION and GOOGLE_CLOUD_PROJECT temporarily if this is Anthropic family (hack for ADK's limitations)
+    old_loc = os.environ.get("GOOGLE_CLOUD_LOCATION")
+    old_proj = os.environ.get("GOOGLE_CLOUD_PROJECT")
+    
+    if family == ModelFamily.ANTHROPIC:
+        os.environ["GOOGLE_CLOUD_LOCATION"] = resolved_location
+        if not old_proj:
+            os.environ["GOOGLE_CLOUD_PROJECT"] = settings.project_id
+
+    try:
+        model_instance = model_class(
+            model=model_name,
+            location=resolved_location,
+            retry_options=get_retry_options(),
+        )
+        if hasattr(model_instance, "_anthropic_client"):
+             _ = model_instance._anthropic_client
+    finally:
+        if family == ModelFamily.ANTHROPIC:
+            if old_loc:
+                os.environ["GOOGLE_CLOUD_LOCATION"] = old_loc
+            else:
+                del os.environ["GOOGLE_CLOUD_LOCATION"]
+            
+            if old_proj:
+                os.environ["GOOGLE_CLOUD_PROJECT"] = old_proj
+            else:
+                del os.environ["GOOGLE_CLOUD_PROJECT"]
+
+    return model_instance

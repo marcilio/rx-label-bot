@@ -163,6 +163,16 @@ resource "google_cloud_run_v2_service" "backend" {
         # Bound dynamically to the generated BackendService ID to break Terraform circular dependency
         value = "/projects/71720898795/global/backendServices/3697009823140312934"
       }
+
+      env {
+        name  = "GEMINI_REGION"
+        value = var.gemini_region
+      }
+
+      env {
+        name  = "ANTHROPIC_REGION"
+        value = var.anthropic_region
+      }
     }
 
     service_account = google_service_account.app_sa.email

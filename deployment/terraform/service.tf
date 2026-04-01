@@ -177,6 +177,16 @@ resource "google_cloud_run_v2_service" "app" {
         name  = "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"
         value = "NO_CONTENT"
       }
+
+      env {
+        name  = "GEMINI_REGION"
+        value = var.gemini_region
+      }
+
+      env {
+        name  = "ANTHROPIC_REGION"
+        value = var.anthropic_region
+      }
     }
 
     service_account                = google_service_account.app_sa[each.key].email

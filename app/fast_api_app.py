@@ -14,8 +14,8 @@
 
 import os
 
-import google.auth
 from fastapi import FastAPI
+from app.config import settings
 from google.adk.cli.fast_api import get_fast_api_app
 from google.cloud import logging as google_cloud_logging
 from sqlalchemy.engine import URL
@@ -24,23 +24,20 @@ from app.app_utils.telemetry import setup_telemetry
 from app.app_utils.typing import Feedback
 
 setup_telemetry()
-_, project_id = google.auth.default()
+project_id = settings.project_id
 logging_client = google_cloud_logging.Client()
 logger = logging_client.logger(__name__)
-allow_origins = (
-    os.getenv("ALLOW_ORIGINS", "").split(",") 
-    if os.getenv("ALLOW_ORIGINS") else ["http://localhost:5173", "http://localhost:5174"]
-)
+allow_origins = settings.allow_origins
 
 # Artifact bucket for ADK (created by Terraform, passed via env var)
-logs_bucket_name = os.environ.get("LOGS_BUCKET_NAME")
+logs_bucket_name = settings.logs_bucket_name
 
 AGENT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Cloud SQL session configuration
-db_user = os.environ.get("DB_USER", "postgres")
-db_name = os.environ.get("DB_NAME", "postgres")
-db_pass = os.environ.get("DB_PASS")
-instance_connection_name = os.environ.get("INSTANCE_CONNECTION_NAME")
+db_user = settings.db_user
+db_name = settings.db_name
+db_pass = settings.db_pass
+instance_connection_name = settings.instance_connection_name
 
 session_service_uri = None
 if instance_connection_name and db_pass:

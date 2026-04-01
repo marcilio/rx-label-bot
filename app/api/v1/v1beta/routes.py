@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from app.app_utils.typing import Feedback
-import google.auth
+from app.config import settings
 from google.cloud import logging as google_cloud_logging
 
 router = APIRouter()
@@ -8,7 +8,7 @@ router = APIRouter()
 # Initialize logging matching template in fast_api_app
 setup_logger = False
 try:
-    _, project_id = google.auth.default()
+    project_id = settings.project_id
     logging_client = google_cloud_logging.Client()
     logger = logging_client.logger(__name__)
     setup_logger = True

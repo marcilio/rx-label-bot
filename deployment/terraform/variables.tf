@@ -130,3 +130,15 @@ variable "feedback_logs_filter" {
   default     = "jsonPayload.log_type=\"feedback\" jsonPayload.service_name=\"fdatlas-gcp\""
 }
 
+variable "gemini_region" {
+  type        = string
+  description = "Region for Gemini models"
+  default     = "us-central1"
+}
+
+variable "anthropic_region" {
+  type        = string
+  description = "Region for Anthropic models"
+  default     = "us-east5"
+}
+

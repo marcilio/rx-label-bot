@@ -70,3 +70,15 @@ variable "iap_oauth2_client_secret" {
   sensitive   = true
   default     = ""
 }
+
+variable "gemini_region" {
+  type        = string
+  description = "Region for Gemini models"
+  default     = "us-central1"
+}
+
+variable "anthropic_region" {
+  type        = string
+  description = "Region for Anthropic models"
+  default     = "us-east5"
+}

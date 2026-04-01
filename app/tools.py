@@ -3,21 +3,12 @@ import os
 import google
 import vertexai
 from google.adk.tools import ToolContext, FunctionTool
+from app.config import settings
 from google.adk.tools.discovery_engine_search_tool import DiscoveryEngineSearchTool
 from google.adk.tools.google_search_agent_tool import GoogleSearchAgentTool, create_google_search_agent
 
 logger = logging.getLogger(__name__)
 
-LLM_LOCATION = "global"
-LOCATION = "us-central1"
-
-credentials, project_id = google.auth.default()
-
-os.environ["GOOGLE_CLOUD_PROJECT"] = project_id
-os.environ["GOOGLE_CLOUD_LOCATION"] = LLM_LOCATION
-os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "True"
-
-vertexai.init(project=project_id, location=LOCATION)
 
 def set_state_variable(tool_context: ToolContext, var_name: str, var_value: str) -> str:
     """
@@ -47,9 +38,10 @@ async def search_drug_labels_with_fallback(query: str, tool_context: ToolContext
     
     # 1. Primary: Use DiscoveryEngine (client-side executable search)
     if _PRIMARY_SEARCH_TOOL is None:
-        data_store_region = os.getenv("DATA_STORE_REGION", "global")
-        data_store_id_val = os.getenv("DATA_STORE_ID", "fdatlas-gcp-collection_documents")
-        data_store_path = f"projects/{project_id}/locations/{data_store_region}/collections/default_collection/dataStores/{data_store_id_val}"
+        data_store_region = settings.data_store_region
+        data_store_id_val = settings.data_store_id
+        proj_id = settings.project_id
+        data_store_path = f"projects/{proj_id}/locations/{data_store_region}/collections/default_collection/dataStores/{data_store_id_val}"
         _PRIMARY_SEARCH_TOOL = DiscoveryEngineSearchTool(data_store_id=data_store_path)
 
     try:
