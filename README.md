@@ -1,6 +1,6 @@
-# FDAtlas
+# RX-Label-Bot
 
-FDAtlas is a conversational AI-based system designed to replace the [existing keyword search solution](https://www.fda.gov/search?s=JARDIANCE) provided by the FDA with a natural language conversational interface for querying FDA drug labels based on AI agents.
+RX-Label-Bot is a conversational AI-based system designed to replace the [existing keyword search solution](https://www.fda.gov/search?s=JARDIANCE) provided by the FDA with a natural language conversational interface for querying FDA drug labels based on AI agents.
 
 * See the project's scope and documentation [here](SCOPE_AND_DOCUMENTATION.md).
 
@@ -69,7 +69,7 @@ make frontend-install
 make frontend-dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) to interact with **FDAtlas**.
+Open [http://localhost:5173](http://localhost:5173) to interact with **RX-Label-Bot**.
 
 ## Commands
 
